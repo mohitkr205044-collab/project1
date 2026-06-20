@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "SubFlow"
+version = "1.0.0"
+id = "artifacts/subflow"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21745
+
+[services.development]
+run = "pnpm --filter @workspace/subflow run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/subflow", "run", "build" ]
+publicDir = "artifacts/subflow/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21745"
+BASE_PATH = "/"

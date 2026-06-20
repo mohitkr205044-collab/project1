@@ -1,0 +1,3 @@
+- [DB operator exports](db-operators.md) — drizzle operators (eq, and, etc.) must be re-exported from @workspace/db/src/index.ts
+- [SidebarLayout import paths](sidebar-imports.md) — SidebarLayout.tsx lives in components/layout/, so uses ../theme-provider and ../ui/* not ./
+- [SubFlow architecture](subflow-arch.md) — stack, seeded plans, route structure, and JIT user provisioning pattern

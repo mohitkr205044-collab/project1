@@ -1,0 +1,188 @@
+Build a production-ready SaaS Subscription Management Platform called "SubFlow".
+
+Tech Stack:
+- Next.js 15 (App Router)
+- TypeScript
+- Tailwind CSS
+- ShadCN UI
+- Node.js
+- PostgreSQL
+- Prisma ORM
+- Stripe Payment Integration
+- NextAuth Authentication
+- JWT Security
+- React Query
+- Recharts for Analytics
+- Docker Support
+
+Design Requirements:
+- Modern SaaS UI
+- Clean dashboard similar to Stripe, Notion, and Vercel
+- Fully responsive (Mobile, Tablet, Desktop)
+- Dark and Light Mode
+- Professional animations
+- Premium look and feel
+
+User Roles:
+1. Super Admin
+2. Admin
+3. Customer
+
+Authentication:
+- Email & Password Login
+- Registration
+- Forgot Password
+- Email Verification
+- JWT Authentication
+- Role-Based Access Control
+- Secure Session Management
+
+Landing Page:
+- Hero Section
+- Features Section
+- Pricing Section
+- Testimonials
+- FAQ Section
+- Contact Form
+- Footer
+- Call-to-Action Buttons
+
+Subscription Management:
+- Create Subscription Plans
+- Edit Plans
+- Delete Plans
+- Monthly Billing
+- Yearly Billing
+- Trial Plans
+- Free Plan
+- Premium Plan
+- Enterprise Plan
+- Subscription Upgrade
+- Subscription Downgrade
+- Subscription Cancellation
+- Auto Renewal
+
+Stripe Integration:
+- Stripe Checkout
+- Stripe Customer Portal
+- Stripe Webhooks
+- Payment Success Page
+- Payment Failure Page
+- Invoice Generation
+- Billing History
+- Refund Management
+
+Dashboard Features:
+- Total Revenue
+- Monthly Revenue
+- Active Subscribers
+- New Customers
+- Churn Rate
+- Growth Analytics
+- Payment Analytics
+- Subscription Analytics
+
+Analytics Section:
+- Revenue Charts
+- Customer Growth Charts
+- Subscription Trend Graphs
+- Monthly Reports
+- Export Reports (CSV/PDF)
+
+Admin Panel:
+- User Management
+- Subscription Management
+- Revenue Monitoring
+- Customer Support Dashboard
+- Role Management
+- System Settings
+
+Customer Dashboard:
+- View Current Plan
+- Upgrade Plan
+- Download Invoices
+- Update Billing Details
+- Manage Subscription
+- Usage Statistics
+
+Database Models:
+
+Users:
+- id
+- name
+- email
+- password
+- role
+- createdAt
+
+Plans:
+- id
+- name
+- price
+- billingCycle
+- features
+
+Subscriptions:
+- id
+- userId
+- planId
+- status
+- startDate
+- endDate
+
+Payments:
+- id
+- userId
+- amount
+- stripePaymentId
+- status
+- createdAt
+
+Invoices:
+- id
+- userId
+- paymentId
+- invoiceUrl
+
+API Requirements:
+- REST API
+- Proper Error Handling
+- Input Validation
+- Rate Limiting
+- Secure Middleware
+- Logging System
+
+Security:
+- Password Hashing using bcrypt
+- JWT Protection
+- CSRF Protection
+- XSS Protection
+- SQL Injection Prevention
+- Secure Environment Variables
+
+Project Structure:
+- frontend/
+- backend/
+- prisma/
+- public/
+- components/
+- hooks/
+- services/
+- middleware/
+- lib/
+
+Generate:
+1. Complete Folder Structure
+2. Database Schema
+3. Prisma Models
+4. API Routes
+5. Authentication System
+6. Stripe Integration
+7. Dashboard UI
+8. Admin Panel
+9. Analytics Dashboard
+10. Deployment Configuration
+11. Docker Setup
+12. README Documentation
+
+The generated code should be production-ready, scalable, clean, and follow industry best practices.

@@ -2,6 +2,25 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import * as schema from "./schema";
 
+export {
+  eq,
+  and,
+  or,
+  ne,
+  gt,
+  gte,
+  lt,
+  lte,
+  isNull,
+  isNotNull,
+  inArray,
+  notInArray,
+  desc,
+  asc,
+  count,
+  sql,
+} from "drizzle-orm";
+
 const { Pool } = pg;
 
 if (!process.env.DATABASE_URL) {

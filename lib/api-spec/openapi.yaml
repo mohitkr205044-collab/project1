@@ -3,20 +3,34 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: SubFlow SaaS Subscription Management Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: plans
+    description: Subscription plan management
+  - name: subscriptions
+    description: Subscription management
+  - name: payments
+    description: Payment and billing management
+  - name: invoices
+    description: Invoice management
+  - name: users
+    description: User management
+  - name: dashboard
+    description: Dashboard analytics and summaries
+  - name: admin
+    description: Admin panel operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +38,602 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Plans ────────────────────────────────────────────────────────────
+  /plans:
+    get:
+      operationId: listPlans
+      tags: [plans]
+      summary: List all subscription plans
+      responses:
+        "200":
+          description: List of plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plan"
+
+    post:
+      operationId: createPlan
+      tags: [plans]
+      summary: Create a new subscription plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanInput"
+      responses:
+        "201":
+          description: Created plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+
+  /plans/{id}:
+    get:
+      operationId: getPlan
+      tags: [plans]
+      summary: Get a plan by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+        "404":
+          description: Not found
+
+    patch:
+      operationId: updatePlan
+      tags: [plans]
+      summary: Update a plan
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanUpdate"
+      responses:
+        "200":
+          description: Updated plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+
+    delete:
+      operationId: deletePlan
+      tags: [plans]
+      summary: Delete a plan
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Subscriptions ────────────────────────────────────────────────────
+  /subscriptions:
+    get:
+      operationId: listSubscriptions
+      tags: [subscriptions]
+      summary: List all subscriptions
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, canceled, trialing, past_due, inactive]
+        - name: userId
+          in: query
+          schema:
+            type: string
+        - name: planId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of subscriptions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Subscription"
+
+    post:
+      operationId: createSubscription
+      tags: [subscriptions]
+      summary: Create a subscription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubscriptionInput"
+      responses:
+        "201":
+          description: Created subscription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+
+  /subscriptions/my:
+    get:
+      operationId: getMySubscription
+      tags: [subscriptions]
+      summary: Get the current user's active subscription
+      responses:
+        "200":
+          description: Current subscription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+        "404":
+          description: No active subscription
+
+  /subscriptions/{id}:
+    get:
+      operationId: getSubscription
+      tags: [subscriptions]
+      summary: Get a subscription by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Subscription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+
+    patch:
+      operationId: updateSubscription
+      tags: [subscriptions]
+      summary: Update a subscription (upgrade/downgrade/cancel)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubscriptionUpdate"
+      responses:
+        "200":
+          description: Updated subscription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+
+  /subscriptions/{id}/cancel:
+    post:
+      operationId: cancelSubscription
+      tags: [subscriptions]
+      summary: Cancel a subscription
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Canceled subscription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+
+  # ── Payments ─────────────────────────────────────────────────────────
+  /payments:
+    get:
+      operationId: listPayments
+      tags: [payments]
+      summary: List payments
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [succeeded, failed, pending, refunded]
+      responses:
+        "200":
+          description: List of payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Payment"
+
+  /payments/my:
+    get:
+      operationId: listMyPayments
+      tags: [payments]
+      summary: List current user's payment history
+      responses:
+        "200":
+          description: Payment history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Payment"
+
+  /payments/checkout:
+    post:
+      operationId: createCheckoutSession
+      tags: [payments]
+      summary: Create a Stripe checkout session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutInput"
+      responses:
+        "200":
+          description: Checkout session URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutSession"
+
+  /payments/portal:
+    post:
+      operationId: createBillingPortalSession
+      tags: [payments]
+      summary: Create a Stripe billing portal session
+      responses:
+        "200":
+          description: Billing portal URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingPortalSession"
+
+  /payments/webhook:
+    post:
+      operationId: handleStripeWebhook
+      tags: [payments]
+      summary: Handle Stripe webhook events
+      responses:
+        "200":
+          description: Webhook received
+
+  # ── Invoices ─────────────────────────────────────────────────────────
+  /invoices:
+    get:
+      operationId: listInvoices
+      tags: [invoices]
+      summary: List invoices (admin)
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of invoices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Invoice"
+
+  /invoices/my:
+    get:
+      operationId: listMyInvoices
+      tags: [invoices]
+      summary: List current user's invoices
+      responses:
+        "200":
+          description: Invoices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Invoice"
+
+  /invoices/{id}:
+    get:
+      operationId: getInvoice
+      tags: [invoices]
+      summary: Get an invoice by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Invoice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+
+  # ── Users ─────────────────────────────────────────────────────────────
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users (admin)
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [super_admin, admin, customer]
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /users/me:
+    get:
+      operationId: getMe
+      tags: [users]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+    patch:
+      operationId: updateMe
+      tags: [users]
+      summary: Update current user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get a user by ID (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update a user (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete a user (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Dashboard ─────────────────────────────────────────────────────────
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get overall dashboard metrics
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/revenue:
+    get:
+      operationId: getRevenueSeries
+      tags: [dashboard]
+      summary: Get monthly revenue time series for charts
+      parameters:
+        - name: months
+          in: query
+          schema:
+            type: integer
+            default: 12
+      responses:
+        "200":
+          description: Revenue series
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RevenuePoint"
+
+  /dashboard/subscriptions-by-plan:
+    get:
+      operationId: getSubscriptionsByPlan
+      tags: [dashboard]
+      summary: Get subscription counts grouped by plan
+      responses:
+        "200":
+          description: Subscription breakdown by plan
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PlanBreakdown"
+
+  /dashboard/customer-growth:
+    get:
+      operationId: getCustomerGrowth
+      tags: [dashboard]
+      summary: Get monthly new customer counts
+      parameters:
+        - name: months
+          in: query
+          schema:
+            type: integer
+            default: 12
+      responses:
+        "200":
+          description: Customer growth series
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GrowthPoint"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent subscription and payment activity
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Recent activity feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /dashboard/churn-rate:
+    get:
+      operationId: getChurnRate
+      tags: [dashboard]
+      summary: Get monthly churn rate data
+      parameters:
+        - name: months
+          in: query
+          schema:
+            type: integer
+            default: 6
+      responses:
+        "200":
+          description: Churn rate series
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChurnPoint"
+
+  /dashboard/my-usage:
+    get:
+      operationId: getMyUsage
+      tags: [dashboard]
+      summary: Get current user's usage statistics
+      responses:
+        "200":
+          description: Usage stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsageSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +644,365 @@ components:
       required:
         - status
 
+    # ── Plan schemas ──────────────────────────────────────────────────
+    Plan:
+      type: object
+      required: [id, name, price, billingCycle, tier, isActive, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        price:
+          type: number
+        billingCycle:
+          type: string
+          enum: [monthly, yearly]
+        tier:
+          type: string
+          enum: [free, basic, premium, enterprise]
+        features:
+          type: array
+          items:
+            type: string
+        trialDays:
+          type: ["integer", "null"]
+        stripePriceId:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+
+    PlanInput:
+      type: object
+      required: [name, price, billingCycle, tier]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        billingCycle:
+          type: string
+          enum: [monthly, yearly]
+        tier:
+          type: string
+          enum: [free, basic, premium, enterprise]
+        features:
+          type: array
+          items:
+            type: string
+        trialDays:
+          type: integer
+        stripePriceId:
+          type: string
+
+    PlanUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        billingCycle:
+          type: string
+          enum: [monthly, yearly]
+        features:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+        stripePriceId:
+          type: string
+
+    # ── Subscription schemas ───────────────────────────────────────────
+    Subscription:
+      type: object
+      required: [id, userId, planId, status, startDate, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        planId:
+          type: integer
+        plan:
+          $ref: "#/components/schemas/Plan"
+        user:
+          $ref: "#/components/schemas/User"
+        status:
+          type: string
+          enum: [active, canceled, trialing, past_due, inactive]
+        startDate:
+          type: string
+        endDate:
+          type: ["string", "null"]
+        trialEndDate:
+          type: ["string", "null"]
+        stripeSubscriptionId:
+          type: ["string", "null"]
+        autoRenew:
+          type: boolean
+        createdAt:
+          type: string
+
+    SubscriptionInput:
+      type: object
+      required: [userId, planId]
+      properties:
+        userId:
+          type: string
+        planId:
+          type: integer
+        trialDays:
+          type: integer
+
+    SubscriptionUpdate:
+      type: object
+      properties:
+        planId:
+          type: integer
+        status:
+          type: string
+          enum: [active, canceled, trialing, past_due, inactive]
+        autoRenew:
+          type: boolean
+        endDate:
+          type: string
+
+    # ── Payment schemas ───────────────────────────────────────────────
+    Payment:
+      type: object
+      required: [id, userId, amount, status, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        subscriptionId:
+          type: ["integer", "null"]
+        amount:
+          type: number
+        currency:
+          type: string
+        stripePaymentId:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [succeeded, failed, pending, refunded]
+        description:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    CheckoutInput:
+      type: object
+      required: [planId]
+      properties:
+        planId:
+          type: integer
+        successUrl:
+          type: string
+        cancelUrl:
+          type: string
+
+    CheckoutSession:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+        sessionId:
+          type: string
+
+    BillingPortalSession:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+
+    # ── Invoice schemas ───────────────────────────────────────────────
+    Invoice:
+      type: object
+      required: [id, userId, amount, status, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        paymentId:
+          type: ["integer", "null"]
+        amount:
+          type: number
+        currency:
+          type: string
+        invoiceNumber:
+          type: string
+        invoiceUrl:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [paid, unpaid, void]
+        dueDate:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    # ── User schemas ──────────────────────────────────────────────────
+    User:
+      type: object
+      required: [id, clerkId, email, role, createdAt]
+      properties:
+        id:
+          type: integer
+        clerkId:
+          type: string
+        name:
+          type: ["string", "null"]
+        email:
+          type: string
+        role:
+          type: string
+          enum: [super_admin, admin, customer]
+        avatarUrl:
+          type: ["string", "null"]
+        stripeCustomerId:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+
+    UserUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+          enum: [super_admin, admin, customer]
+        isActive:
+          type: boolean
+
+    # ── Dashboard schemas ──────────────────────────────────────────────
+    DashboardSummary:
+      type: object
+      required: [totalRevenue, monthlyRevenue, activeSubscribers, totalCustomers, newCustomersThisMonth, churnRate, growth]
+      properties:
+        totalRevenue:
+          type: number
+        monthlyRevenue:
+          type: number
+        activeSubscribers:
+          type: integer
+        totalCustomers:
+          type: integer
+        newCustomersThisMonth:
+          type: integer
+        churnRate:
+          type: number
+        growth:
+          type: number
+        mrr:
+          type: number
+        arr:
+          type: number
+
+    RevenuePoint:
+      type: object
+      required: [month, revenue]
+      properties:
+        month:
+          type: string
+        revenue:
+          type: number
+        mrr:
+          type: number
+
+    PlanBreakdown:
+      type: object
+      required: [planName, count, tier]
+      properties:
+        planName:
+          type: string
+        count:
+          type: integer
+        tier:
+          type: string
+        revenue:
+          type: number
+
+    GrowthPoint:
+      type: object
+      required: [month, newCustomers]
+      properties:
+        month:
+          type: string
+        newCustomers:
+          type: integer
+        totalCustomers:
+          type: integer
+
+    ActivityItem:
+      type: object
+      required: [id, type, description, createdAt]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [subscription_created, subscription_canceled, subscription_upgraded, payment_succeeded, payment_failed, user_registered]
+        description:
+          type: string
+        userId:
+          type: ["string", "null"]
+        userName:
+          type: ["string", "null"]
+        amount:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+
+    ChurnPoint:
+      type: object
+      required: [month, churnRate, churned, total]
+      properties:
+        month:
+          type: string
+        churnRate:
+          type: number
+        churned:
+          type: integer
+        total:
+          type: integer
+
+    UsageSummary:
+      type: object
+      required: [planName, tier, startDate, status]
+      properties:
+        planName:
+          type: string
+        tier:
+          type: string
+        startDate:
+          type: string
+        endDate:
+          type: ["string", "null"]
+        status:
+          type: string
+        totalPayments:
+          type: integer
+        totalSpent:
+          type: number
+        nextBillingDate:
+          type: ["string", "null"]
+        daysRemaining:
+          type: ["integer", "null"]

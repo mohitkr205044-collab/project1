@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" fill="none">
+  <rect width="400" height="100" fill="none"/>
+  <path d="M40 50C40 33.4315 53.4315 20 70 20H80C85.5228 20 90 24.4772 90 30V70C90 75.5228 85.5228 80 80 80H70C53.4315 80 40 66.5685 40 50Z" fill="#5A55F2"/>
+  <path d="M60 50C60 44.4772 64.4772 40 70 40H80C85.5228 40 90 44.4772 90 50V70C90 75.5228 85.5228 80 80 80H70C64.4772 80 60 75.5228 60 70V50Z" fill="#8C88F6"/>
+  <text x="110" y="65" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="700" font-size="44" fill="currentColor">SubFlow</text>
+</svg>
